@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin • Book Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { inter: ['Inter','ui-sans-serif','system-ui'] } } } }
+  </script>
+  <style> body{font-family: 'Inter', ui-sans-serif, system-ui;} </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 text-white">
+  <header class="bg-white/10 backdrop-blur sticky top-0 z-40 border-b border-white/20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a class="font-extrabold text-xl" href="./index.html">Book Reader</a>
+      <nav class="flex gap-2 text-sm items-center">
+        <a class="px-3 py-2 rounded-md bg-white/10 hover:bg-white/20" href="./user.html">User</a>
+        <button id="signOut" class="px-3 py-2 rounded-md bg-white/10 hover:bg-white/20">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Page header / breadcrumb -->
+  <section class="max-w-6xl mx-auto px-4 pt-8">
+    <nav class="text-sm text-white/80">
+      <a href="./index.html" class="hover:text-white">Home</a>
+      <span class="mx-2">/</span>
+      <span class="text-white">Admin</span>
+    </nav>
+    <h1 class="mt-3 text-3xl font-extrabold">Admin Dashboard</h1>
+    <p class="mt-2 text-white/80 max-w-2xl">Manage uploads and metadata. Ensure each file is non‑copyrighted and compliant.</p>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Info banner -->
+    <div class="mb-6 bg-white/10 border border-white/20 rounded-xl p-4 text-white/90">
+      <div class="font-semibold">Reminder</div>
+      <p class="text-sm opacity-90">Uploads are stored privately in Supabase Storage. Use signed URLs if you plan to share download links.</p>
+    </div>
+    <section class="bg-white rounded-2xl p-6 mb-8 shadow-sm">
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">Admin Details</h2>
+        <span class="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Required</span>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">Admin ID</label>
+          <input id="admin_id" class="input" placeholder="e.g. ADM-001" />
+        </div>
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">Admin Name</label>
+          <input id="admin_name" class="input" placeholder="Jane Doe" />
+        </div>
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">Mobile Number</label>
+          <input id="admin_mobile" class="input" placeholder="+15551234567" />
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl p-6 shadow-sm">
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">Upload Book</h2>
+        <span class="text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-100">PDF / ePub</span>
+      </div>
+      <div class="grid gap-4">
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">Book Title</label>
+          <input id="title" class="input" placeholder="e.g. Open Knowledge" />
+        </div>
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">Author</label>
+          <input id="author" class="input" placeholder="Author Name" />
+        </div>
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">File</label>
+          <input id="file" type="file" accept=".pdf,.epub" class="block" />
+          <p class="text-xs text-slate-500 mt-1">Max 25MB. Only .pdf or .epub</p>
+        </div>
+
+        <label class="flex items-start gap-2 text-sm text-slate-700">
+          <input id="disclaimer" type="checkbox" />
+          <span>I certify this upload is non‑copyrighted or I have the rights to upload.</span>
+        </label>
+
+        <div class="flex items-center gap-3">
+          <button id="uploadBtn" class="px-5 py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600">Upload Book</button>
+          <button type="button" id="resetBtn" class="px-5 py-3 rounded-lg font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Reset</button>
+          <div id="msg" class="text-sm"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="tpl-style">
+    <style>
+      .input{
+        width: 100%;
+        border-radius: 0.5rem; /* rounded-lg */
+        border: 1px solid rgba(148,163,184,1); /* slate-300 */
+        padding: 0.5rem 0.75rem; /* px-3 py-2 */
+        outline: none;
+        background: #fff;
+        color: #0f172a; /* slate-900 */
+      }
+      .input:focus{
+        box-shadow: 0 0 0 2px rgba(79,70,229,0.6); /* ring */
+        border-color: rgba(79,70,229,1);
+      }
+    </style>
+  </template>
+  <script>document.body.appendChild(document.getElementById('tpl-style').content.cloneNode(true))</script>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'
+    import { SUPABASE_URL, SUPABASE_ANON_KEY, STORAGE_BUCKET } from './config.js'
+    import { requireAuth, signOut } from './auth-helper.js'
+
+    // Require authenticated admin
+    await requireAuth('admin', './admin-login.html')
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+    const el = (id) => document.getElementById(id)
+    const msg = el('msg')
+
+    function setMsg(text, ok=false) {
+      msg.textContent = text
+      msg.className = `text-sm ${ok ? 'text-green-600' : 'text-red-600'}`
+    }
+
+    el('uploadBtn').addEventListener('click', async () => {
+      setMsg('')
+      const admin_id = el('admin_id').value.trim()
+      const admin_name = el('admin_name').value.trim()
+      const admin_mobile = el('admin_mobile').value.trim()
+      const title = el('title').value.trim()
+      const author = el('author').value.trim()
+      const file = el('file').files[0]
+      const disclaimer = el('disclaimer').checked
+
+      if (!admin_id || !title || !author) return setMsg('Please fill Admin ID, Title, and Author.')
+      if (!file) return setMsg('Please select a PDF or ePub file.')
+      if (!/\.(pdf|epub)$/i.test(file.name)) return setMsg('Only PDF or ePub files are allowed.')
+      if (!disclaimer) return setMsg('You must accept the non-copyright disclaimer.')
+
+      try {
+        const path = `${admin_id}/${Date.now()}-${file.name}`
+        const { error: upErr } = await supabase.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false })
+        if (upErr) throw upErr
+
+        const { error: dbErr } = await supabase.from('books').insert({
+          title, author, file_path: path,
+          admin_id, admin_name, admin_mobile,
+          non_copyrighted: true,
+        })
+        if (dbErr) throw dbErr
+        setMsg('Uploaded successfully!', true)
+        el('title').value=''; el('author').value=''; el('file').value=''; el('disclaimer').checked=false
+      } catch (e) {
+        setMsg(e.message)
+      }
+    })
+
+    // Sign out handler
+    document.getElementById('signOut').addEventListener('click', async () => {
+      await signOut()
+      window.location.href = './index.html'
+    })
+  </script>
+</body>
+</html>

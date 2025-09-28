@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Login • Book Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { inter: ['Inter','ui-sans-serif','system-ui'] } } } }
+  </script>
+  <style> body{font-family: 'Inter', ui-sans-serif, system-ui;} </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 text-white">
+  <header class="bg-white/10 backdrop-blur sticky top-0 z-40 border-b border-white/20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a class="font-extrabold text-xl" href="./index.html">Book Reader</a>
+      <nav class="flex gap-2 text-sm">
+        <a class="px-3 py-2 rounded-md bg-white/10 hover:bg-white/20" href="./user-login.html">User Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 py-12">
+    <div class="bg-white/95 rounded-2xl p-6 text-slate-900">
+      <h1 class="text-2xl font-bold mb-2">Admin Login</h1>
+      <p class="text-sm text-slate-600 mb-6">Sign in with Email OTP or SMS OTP. SMS requires phone auth enabled in Supabase.</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm mb-1">Email (for email OTP)</label>
+          <input id="email" class="input" placeholder="admin@example.com" />
+        </div>
+        <div class="text-center text-xs text-slate-500">— OR —</div>
+        <div>
+          <label class="block text-sm mb-1">Phone (E.164 format for SMS)</label>
+          <input id="phone" class="input" placeholder="+15551234567" />
+        </div>
+        <button id="sendBtn" class="w-full px-4 py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600">Send OTP</button>
+        <div id="sendMsg" class="text-sm"></div>
+      </div>
+
+      <hr class="my-6 border-slate-200" />
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm mb-1">Enter OTP Code</label>
+          <input id="otp" class="input" placeholder="123456" />
+        </div>
+        <button id="verifyBtn" class="w-full px-4 py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-teal-500 to-indigo-500">Verify & Continue</button>
+        <div id="verifyMsg" class="text-sm"></div>
+      </div>
+    </div>
+  </main>
+
+  <template id="tpl-style">
+    <style>
+      .input{
+        width: 100%;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(148,163,184,1);
+        padding: 0.5rem 0.75rem;
+        outline: none;
+        background: #fff;
+        color: #0f172a;
+      }
+      .input:focus{ box-shadow: 0 0 0 2px rgba(79,70,229,0.6); border-color: rgba(79,70,229,1); }
+    </style>
+  </template>
+  <script>document.body.appendChild(document.getElementById('tpl-style').content.cloneNode(true))</script>
+
+  <script type="module">
+    import { supabase, sendOtp, verifyOtp, setRole } from './auth-helper.js'
+
+    const $ = (id) => document.getElementById(id)
+    const sendBtn = $('sendBtn')
+    const verifyBtn = $('verifyBtn')
+    const sendMsg = $('sendMsg')
+    const verifyMsg = $('verifyMsg')
+
+    let channel = null // 'email' or 'sms'
+
+    function setMsg(el, text, ok=false){ el.textContent = text; el.className = `text-sm ${ok?'text-green-600':'text-red-600'}` }
+
+    sendBtn.addEventListener('click', async () => {
+      setMsg(sendMsg, '')
+      const email = $('email').value.trim()
+      const phone = $('phone').value.trim()
+      try {
+        const res = await sendOtp({ email: email || undefined, phone: phone || undefined, redirectTo: window.location.href })
+        channel = res.channel
+        setMsg(sendMsg, `OTP sent via ${channel}. Check your ${channel==='email'?'email inbox':'SMS messages'}.`, true)
+      } catch (e) { setMsg(sendMsg, e.message) }
+    })
+
+    verifyBtn.addEventListener('click', async () => {
+      setMsg(verifyMsg, '')
+      const token = $('otp').value.trim()
+      const email = $('email').value.trim() || undefined
+      const phone = $('phone').value.trim() || undefined
+      try {
+        const session = await verifyOtp({ email, phone, token, type: channel === 'email' ? 'email' : 'sms' })
+        if (!session) throw new Error('Invalid session')
+        setRole('admin')
+        window.location.href = './admin.html'
+      } catch (e) { setMsg(verifyMsg, e.message) }
+    })
+  </script>
+</body>
+</html>

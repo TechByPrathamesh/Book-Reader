@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>User • Book Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { inter: ['Inter','ui-sans-serif','system-ui'] } } } }
+  </script>
+  <style> body{font-family: 'Inter', ui-sans-serif, system-ui;} </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 text-white">
+  <header class="bg-white/10 backdrop-blur sticky top-0 z-40 border-b border-white/20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a class="font-extrabold text-xl" href="./index.html">Book Reader</a>
+      <nav class="flex gap-2 text-sm items-center">
+        <a class="px-3 py-2 rounded-md bg-white/10 hover:bg-white/20" href="./admin.html">Admin</a>
+        <button id="signOut" class="px-3 py-2 rounded-md bg-white/10 hover:bg-white/20">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Page header / breadcrumb -->
+  <section class="max-w-6xl mx-auto px-4 pt-8">
+    <nav class="text-sm text-white/80">
+      <a href="./index.html" class="hover:text-white">Home</a>
+      <span class="mx-2">/</span>
+      <span class="text-white">User</span>
+    </nav>
+    <h1 class="mt-3 text-3xl font-extrabold">User Dashboard</h1>
+    <p class="mt-2 text-white/80 max-w-2xl">Access your books and manage tokens. Each book starts with 5 tokens per user.</p>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Info banner -->
+    <div class="mb-6 bg-white/10 border border-white/20 rounded-xl p-4 text-white/90">
+      <div class="font-semibold">Heads up</div>
+      <p class="text-sm opacity-90">Tokens are deducted on each access. Ask your admin for more tokens or assignments.</p>
+    </div>
+    <section class="bg-white rounded-2xl p-6 mb-8 shadow-sm">
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">User Details</h2>
+        <span class="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Required</span>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">User ID</label>
+          <input id="user_id" class="input" placeholder="e.g. USER-001" />
+        </div>
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">User Name</label>
+          <input id="user_name" class="input" placeholder="Your Name" />
+        </div>
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">Mobile Number</label>
+          <input id="user_mobile" class="input" placeholder="+15551234567" />
+        </div>
+      </div>
+      <div class="mt-4 flex items-center gap-3">
+        <button id="loadBtn" class="px-5 py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600">Load My Books</button>
+        <span id="msg" class="text-sm"></span>
+      </div>
+    </section>
+
+    <section class="grid md:grid-cols-3 gap-6" id="books"></section>
+  </main>
+
+  <template id="book-card">
+    <div class="bg-white rounded-2xl p-5 text-slate-900 flex flex-col shadow-sm">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="h-14 w-14 rounded-md bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500"></div>
+        <div class="min-w-0">
+          <div class="font-semibold text-slate-900 truncate" data-title></div>
+          <div class="text-sm text-slate-500 truncate" data-author></div>
+        </div>
+      </div>
+      <div class="mt-auto flex items-center justify-between">
+        <span class="text-sm text-slate-600">Tokens left: <span class="font-semibold" data-tokens>5</span></span>
+        <button class="px-4 py-2 rounded-lg font-semibold text-white bg-gradient-to-r from-teal-500 to-indigo-500" data-access>Access</button>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-style">
+    <style>
+      .input{
+        width: 100%;
+        border-radius: 0.5rem; /* rounded-lg */
+        border: 1px solid rgba(148,163,184,1); /* slate-300 */
+        padding: 0.5rem 0.75rem; /* px-3 py-2 */
+        outline: none;
+        background: #fff;
+        color: #0f172a; /* slate-900 */
+      }
+      .input:focus{
+        box-shadow: 0 0 0 2px rgba(79,70,229,0.6); /* ring */
+        border-color: rgba(79,70,229,1);
+      }
+    </style>
+  </template>
+  <script>document.body.appendChild(document.getElementById('tpl-style').content.cloneNode(true))</script>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'
+    import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js'
+    import { requireAuth, signOut } from './auth-helper.js'
+
+    // Require authenticated user
+    await requireAuth('user', './user-login.html')
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    const el = (id) => document.getElementById(id)
+    const booksEl = el('books')
+    const msg = el('msg')
+
+    function setMsg(text, ok=false) {
+      msg.textContent = text
+      msg.className = `ml-3 text-sm ${ok ? 'text-green-300' : 'text-yellow-200'}`
+    }
+
+    async function ensureUserBook(userId, userName, userMobile, bookId) {
+      const { data: existing, error: selErr } = await supabase
+        .from('user_books')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('book_id', bookId)
+        .maybeSingle()
+      if (selErr) throw selErr
+      if (existing) return existing
+      const { data: inserted, error: insErr } = await supabase
+        .from('user_books')
+        .insert({ user_id: userId, user_name: userName, user_mobile: userMobile, book_id: bookId, tokens_remaining: 5 })
+        .select()
+        .single()
+      if (insErr) throw insErr
+      return inserted
+    }
+
+    async function loadBooks() {
+      booksEl.innerHTML = ''
+      const user_id = el('user_id').value.trim()
+      const user_name = el('user_name').value.trim()
+      const user_mobile = el('user_mobile').value.trim()
+      if (!user_id || !user_name || !user_mobile) {
+        setMsg('Enter all user details first.')
+        return
+      }
+      setMsg('Loading...', true)
+      try {
+        // Join user_books and books to show only user related entries
+        const { data, error } = await supabase
+          .from('user_books')
+          .select('id, tokens_remaining, book:books(id, title, author)')
+          .eq('user_id', user_id)
+          .order('updated_at', { ascending: false })
+        if (error) throw error
+
+        if (!data || data.length === 0) {
+          setMsg('No books yet. Ask admin to assign or access a book once to create a record.')
+          return
+        }
+
+        const tpl = document.getElementById('book-card')
+        for (const row of data) {
+          const book = row.book
+          const node = tpl.content.cloneNode(true)
+          node.querySelector('[data-title]').textContent = book?.title || 'Untitled'
+          node.querySelector('[data-author]').textContent = book?.author || 'Unknown'
+          const tokensEl = node.querySelector('[data-tokens]')
+          tokensEl.textContent = row.tokens_remaining
+          node.querySelector('[data-access]').addEventListener('click', async () => {
+            try {
+              const rec = await ensureUserBook(user_id, user_name, user_mobile, book.id)
+              if (rec.tokens_remaining <= 0) {
+                alert('No tokens left for this book.')
+                return
+              }
+              const { data: updated, error: updErr } = await supabase
+                .from('user_books')
+                .update({ tokens_remaining: rec.tokens_remaining - 1 })
+                .eq('id', rec.id)
+                .select()
+                .single()
+              if (updErr) throw updErr
+              tokensEl.textContent = updated.tokens_remaining
+            } catch (e) { alert(e.message) }
+          })
+          booksEl.appendChild(node)
+        }
+        setMsg('Loaded', true)
+      } catch (e) {
+        setMsg(e.message)
+      }
+    }
+
+    el('loadBtn').addEventListener('click', loadBooks)
+
+    // Sign out handler
+    document.getElementById('signOut').addEventListener('click', async () => {
+      await signOut()
+      window.location.href = './index.html'
+    })
+  </script>
+</body>
+</html>

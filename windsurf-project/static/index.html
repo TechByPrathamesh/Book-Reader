@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { inter: ['Inter','ui-sans-serif','system-ui'] } } } }
+  </script>
+  <style> body{font-family: 'Inter', ui-sans-serif, system-ui;} </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600">
+  <!-- Navbar -->
+  <header class="bg-white/10 backdrop-blur sticky top-0 z-40 border-b border-white/20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between text-white">
+      <div class="flex items-center gap-2 font-extrabold text-xl">
+        <span class="h-8 w-8 rounded bg-white/30"></span>
+        <span>Book Reader</span>
+      </div>
+      <nav class="flex items-center gap-2 text-sm">
+        <a class="px-3 py-2 rounded-md bg-white/10 hover:bg-white/20" href="./admin-login.html">Admin</a>
+        <a class="px-3 py-2 rounded-md bg-white/10 hover:bg-white/20" href="./user-login.html">User</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative text-white">
+    <div class="max-w-6xl mx-auto px-4 py-24 grid lg:grid-cols-2 gap-10 items-center">
+      <div>
+        <h1 class="text-5xl font-extrabold leading-tight">Book Reader</h1>
+        <p class="mt-4 text-white/90 text-lg">Manage digital books, rights, and user access with tokens. No build tools required in this static mode.</p>
+        <div class="mt-8 flex gap-3">
+          <a class="inline-flex items-center px-5 py-3 rounded-lg font-semibold bg-white text-indigo-700" href="./admin-login.html">Admin Login</a>
+          <a class="inline-flex items-center px-5 py-3 rounded-lg font-semibold bg-black/30 text-white" href="./user-login.html">User Login</a>
+        </div>
+        <div class="mt-8 flex flex-wrap items-center gap-2 text-xs text-white/80">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20">Secure by Supabase</span>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20">Private Storage</span>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20">RLS Protected</span>
+        </div>
+      </div>
+      <div class="hidden lg:block">
+        <div class="rounded-3xl border border-white/30 bg-white/10 backdrop-blur p-6">
+          <img alt="hero" class="rounded-2xl" src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partners / Trust strip -->
+  <section class="max-w-6xl mx-auto px-4 pb-10">
+    <div class="bg-white/10 rounded-2xl border border-white/20 text-white/80 px-6 py-4 flex flex-wrap gap-6 items-center justify-between">
+      <div class="text-sm">Trusted building blocks</div>
+      <div class="flex flex-wrap gap-6 items-center text-sm">
+        <span class="opacity-90">Supabase</span>
+        <span class="opacity-90">TailwindCSS</span>
+        <span class="opacity-90">Vercel</span>
+        <span class="opacity-90">Netlify</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="max-w-6xl mx-auto px-4 pb-10">
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm">
+        <div class="h-10 w-10 rounded bg-gradient-to-r from-teal-500 to-indigo-500 mb-4"></div>
+        <div class="font-semibold text-lg text-slate-900">Secure Storage</div>
+        <div class="text-slate-600 mt-2">Supabase Storage bucket with optional signed URLs for private downloads.</div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm">
+        <div class="h-10 w-10 rounded bg-gradient-to-r from-indigo-500 to-purple-500 mb-4"></div>
+        <div class="font-semibold text-lg text-slate-900">Token Tracking</div>
+        <div class="text-slate-600 mt-2">Per-user, per-book 5-token system with real-time deductions.</div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm">
+        <div class="h-10 w-10 rounded bg-gradient-to-r from-fuchsia-500 to-pink-500 mb-4"></div>
+        <div class="font-semibold text-lg text-slate-900">Modern UX</div>
+        <div class="text-slate-600 mt-2">Responsive gradients, accessibility-minded design, and smooth interactions.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="max-w-6xl mx-auto px-4 pb-14">
+    <div class="grid sm:grid-cols-3 gap-6 text-white">
+      <div class="bg-white/10 rounded-2xl p-6 border border-white/20 text-center">
+        <div class="text-3xl font-extrabold">99.9%</div>
+        <div class="text-sm opacity-80 mt-1">Uptime</div>
+      </div>
+      <div class="bg-white/10 rounded-2xl p-6 border border-white/20 text-center">
+        <div class="text-3xl font-extrabold"><span id="yearStat"></span>+</div>
+        <div class="text-sm opacity-80 mt-1">Active Projects</div>
+      </div>
+      <div class="bg-white/10 rounded-2xl p-6 border border-white/20 text-center">
+        <div class="text-3xl font-extrabold"><span id="bookStat">500</span>+</div>
+        <div class="text-sm opacity-80 mt-1">Managed Books</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="max-w-6xl mx-auto px-4 pb-16">
+    <div class="grid md:grid-cols-2 gap-6">
+      <figure class="bg-white rounded-2xl p-6 shadow-sm">
+        <blockquote class="text-slate-700">“Book Reader streamlines our digital library and tracking. The setup took minutes.”</blockquote>
+        <figcaption class="mt-4 text-sm text-slate-500">— A. Librarian, City Library</figcaption>
+      </figure>
+      <figure class="bg-white rounded-2xl p-6 shadow-sm">
+        <blockquote class="text-slate-700">“Secure uploads and a simple token model—exactly what we needed.”</blockquote>
+        <figcaption class="mt-4 text-sm text-slate-500">— M. Publisher, Open Reads</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="max-w-6xl mx-auto px-4 pb-20">
+    <div class="bg-white rounded-3xl p-8 shadow-sm grid md:grid-cols-2 items-center gap-6">
+      <div>
+        <h3 class="text-2xl font-extrabold text-slate-900">Get started in minutes</h3>
+        <p class="text-slate-600 mt-2">Configure Supabase credentials in <code class="px-1 rounded bg-slate-100">static/config.js</code> and you’re ready to roll.</p>
+      </div>
+      <div class="flex md:justify-end gap-3">
+        <a class="inline-flex items-center px-5 py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600" href="./admin-login.html">Admin Login</a>
+        <a class="inline-flex items-center px-5 py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-teal-500 to-indigo-500" href="./user-login.html">User Login</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-slate-900 text-slate-300">
+    <div class="max-w-6xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-4 text-sm">
+      <div>
+        <div class="text-white font-bold mb-2">Book Reader</div>
+        <p class="opacity-80">A modern portal for managing digital books, storage, and per-user tokens.</p>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-2">Product</div>
+        <ul class="space-y-1 opacity-90">
+          <li><a href="./admin-login.html" class="hover:text-white">Admin</a></li>
+          <li><a href="./user-login.html" class="hover:text-white">User</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-2">Resources</div>
+        <ul class="space-y-1 opacity-90">
+          <li><a href="./index.html" class="hover:text-white">Home</a></li>
+          <li><a href="https://supabase.com/docs" target="_blank" class="hover:text-white">Supabase Docs</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-2">Legal</div>
+        <p class="opacity-80">Uploads must be non‑copyrighted or properly licensed.</p>
+      </div>
+    </div>
+    <div class="border-t border-slate-800 py-4 text-center text-xs">© <span id="yr"></span> Book Reader</div>
+  </footer>
+
+  <script>
+    document.getElementById('yr').textContent = new Date().getFullYear();
+    // simple dynamic stat for demo
+    document.getElementById('yearStat').textContent = new Date().getFullYear() - 2000
+  </script>
+</body>
+</html>
